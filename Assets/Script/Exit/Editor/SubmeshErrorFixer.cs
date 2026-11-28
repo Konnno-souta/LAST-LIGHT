@@ -6,6 +6,7 @@ using UnityEngine;
 /// <summary>
 /// 「Failed getting triangles. Submesh index is out of bounds.」の原因を探して直す。
 /// メッシュの中の部分(サブメッシュ)の数より、マテリアルの数が多い物があると、NavMesh を焼く時などに出る。
+/// マテリアルが足りない物は、メッシュの一部(床など)が透明になる。それも直す。
 /// メニュー: Tools/Scene/サブメッシュのエラーを探す
 ///           Tools/Scene/サブメッシュのエラーを直す (多すぎるマテリアルを外す)
 /// </summary>
@@ -14,7 +15,7 @@ public static class SubmeshErrorFixer
     [MenuItem("Tools/Scene/サブメッシュのエラーを探す", false, 200)]
     public static void Find() { Run(false); }
 
-    [MenuItem("Tools/Scene/サブメッシュのエラーを直す (多すぎるマテリアルを外す)", false, 201)]
+    [MenuItem("Tools/Scene/サブメッシュのエラーを直す (マテリアルの数を合わせる)", false, 201)]
     public static void Fix() { Run(true); }
 
     private static void Run(bool fix)
@@ -30,11 +31,33 @@ public static class SubmeshErrorFixer
 
             string problem = null;
             if (mf != null && mesh == null) problem = "メッシュが空(None)";
-            else if (mesh != null && mats.Length > mesh.subMeshCount) problem = "マテリアル " + mats.Length + " 個 / メッシュの部分 " + mesh.subMeshCount + " 個";
+            else if (mesh != null && mats.Length > mesh.subMeshCount) problem = "マテリアルが多すぎる: " + mats.Length + " 個 / メッシュの部分 " + mesh.subMeshCount + " 個";
+            else if (mesh != null && mats.Length < mesh.subMeshCount) problem = "マテリアルが足りない(一部が透明になる): " + mats.Length + " 個 / メッシュの部分 " + mesh.subMeshCount + " 個";
+            else if (mesh != null && System.Array.IndexOf(mats, null) >= 0) problem = "マテリアルが空(None)の欄がある";
             if (problem == null) continue;
 
             found.Add(PathOf(r.transform) + "  (" + problem + ")");
 
+            if (fix && mesh != null && (mats.Length < mesh.subMeshCount || System.Array.IndexOf(mats, null) >= 0))
+            {
+                // 足りない時: プレハブの元のマテリアルに戻す。プレハブでなければ、ある物で埋める
+                Undo.RecordObject(r, "Fix submesh");
+                MeshRenderer src = PrefabUtility.GetCorrespondingObjectFromSource(r);
+                Material[] filled = new Material[mesh.subMeshCount];
+                Material[] srcMats = src != null ? src.sharedMaterials : new Material[0];
+                Material fallback = null;
+                foreach (Material m in mats) if (m != null) { fallback = m; break; }
+                if (fallback == null) foreach (Material m in srcMats) if (m != null) { fallback = m; break; }
+                for (int i = 0; i < filled.Length; i++)
+                {
+                    Material m = i < mats.Length ? mats[i] : null;
+                    if (m == null && i < srcMats.Length) m = srcMats[i];
+                    if (m == null) m = fallback;
+                    filled[i] = m;
+                }
+                r.sharedMaterials = filled;
+                fixedCount++;
+            }
             if (fix && mesh != null && mats.Length > mesh.subMeshCount)
             {
                 Undo.RecordObject(r, "Fix submesh");

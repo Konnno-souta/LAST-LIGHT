@@ -771,10 +771,47 @@ public static class CAnnexBuilder
         // Cの2階から別館の2階へ: ガラスの渡り廊下 (x42..48、world z 6.47..12.47、高さ9)
         Spawn("Corridor Passthrough Windows", gStructure, new Vector3(42f, H, AZv(54f)), 90f);
         // 1階: 南の廊下から、別館のシャッターへ (足りなかった角のマスも埋める)
-        Spawn("Corridor 4-Way", gStructure, new Vector3(30f, 0f, AZv(0f)), 0f);
+        // 角のマスは、キットの4方向の廊下だと横に壁が出たので、壁のない「十字路」を自分で作る
+        OpenJunction(30f, AZv(0f));
         Spawn("Corridor Passthrough", gStructure, new Vector3(36f, 0f, AZv(6f)), 90f);
         Spawn("Corridor Passthrough", gStructure, new Vector3(42f, 0f, AZv(6f)), 90f);
         log.Add("つなぎ: Cの2階から渡り廊下 / 南の廊下の角を4方向の廊下で埋めて、別館の1階へ");
+    }
+
+    /// <summary>
+    /// 壁のない十字路(x0..x0+6、z0..z0+6)。床・天井・四すみの柱だけ。
+    /// 天井の高さは、近くの廊下の部品から測る。
+    /// </summary>
+    private static void OpenJunction(float x0, float z0)
+    {
+        GameObject g = new GameObject("Junction_Cross");
+        g.transform.SetParent(gStructure, false);
+
+        float top = 4.5f;
+        foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (!t.name.StartsWith("Corridor Passthrough") || t.root.name == ARootName) continue;
+            Bounds b;
+            if (TryGetBounds(t.gameObject, out b) && b.min.y > -1f && b.min.y < 1f)
+            {
+                top = b.max.y;
+                break;
+            }
+        }
+
+        GameObject floor = Spawn("Floor Tile 01", g.transform, new Vector3(x0, 0f, z0), 0f);
+        if (floor == null) Box("Floor", new Vector3(x0 + 3f, -0.1f, z0 + 3f), new Vector3(6f, 0.2f, 6f), matConcrete, g.transform);
+        Box("Ceiling", new Vector3(x0 + 3f, top - 0.2f, z0 + 3f), new Vector3(6.4f, 0.4f, 6.4f), matMetal, g.transform);
+        foreach (Vector2 c in new[] { new Vector2(x0, z0), new Vector2(x0 + 6f, z0), new Vector2(x0, z0 + 6f), new Vector2(x0 + 6f, z0 + 6f) })
+        {
+            Box("Post", new Vector3(c.x, top * 0.5f, c.y), new Vector3(0.9f, top, 0.9f), matMetal, g.transform);
+        }
+        GameObject l = new GameObject("JunctionLight");
+        l.transform.SetParent(g.transform, false);
+        l.transform.position = new Vector3(x0 + 3f, top - 0.8f, z0 + 3f);
+        Light li = l.AddComponent<Light>();
+        li.type = LightType.Point; li.color = new Color(0.85f, 0.9f, 1f); li.intensity = 1.0f; li.range = 8f; li.shadows = LightShadows.None;
+        AddFlicker(l, 0.5f, 12f, true);
     }
 
     // =====================================================================
