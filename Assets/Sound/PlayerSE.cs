@@ -11,6 +11,10 @@ public class PlayerSE : MonoBehaviour
     [SerializeField] private float walkInterval = 0.55f;
     [Tooltip("走りの足音の間隔(秒)")]
     [SerializeField] private float runInterval = 0.32f;
+    [Tooltip("しゃがみ歩きの足音の間隔(秒)")]
+    [SerializeField] private float crouchInterval = 0.8f;
+    [Tooltip("しゃがみ歩きの足音の大きさ(倍)")]
+    [SerializeField, Range(0f, 1f)] private float crouchStepVolume = 0.35f;
     [Tooltip("この速さより遅いと足音を鳴らさない")]
     [SerializeField] private float minMoveSpeed = 0.4f;
     [Tooltip("これより長く空中にいたら、着地音を鳴らす(秒)")]
@@ -83,14 +87,17 @@ public class PlayerSE : MonoBehaviour
         }
 
         bool running = pc != null && pc.IsRunning;
+        bool crouching = pc != null && pc.IsCrouching;
         stepTimer -= dt;
         if (stepTimer <= 0f)
         {
             SoundGroup g = running ? SEManager.Bank.footstepRun : SEManager.Bank.footstepWalk;
             if (!g.HasClip) g = SEManager.Bank.footstepWalk;
             float pitchScale = running && g == SEManager.Bank.footstepWalk ? 1.12f : 1f;
-            SEManager.Play(g, running ? 1.2f : 1f, pitchScale);
-            stepTimer = running ? runInterval : walkInterval;
+            // しゃがみ中は、小さく・ゆっくり
+            float vol = running ? 1.2f : (crouching ? crouchStepVolume : 1f);
+            SEManager.Play(g, vol, crouching ? 0.92f : pitchScale);
+            stepTimer = running ? runInterval : (crouching ? crouchInterval : walkInterval);
         }
     }
 

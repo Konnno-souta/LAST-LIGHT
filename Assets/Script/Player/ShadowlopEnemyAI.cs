@@ -117,6 +117,21 @@ public class ShadowlopEnemyAI : MonoBehaviour
             Debug.LogWarning("近くにNavMeshが見つかりません: " + transform.position);
         }
 
+        // 巡回ポイントの空の欄(None)を取りのぞく(空の欄があると、エラーで止まるため)
+        if (patrolPoints != null)
+        {
+            var list = new System.Collections.Generic.List<Transform>();
+            foreach (Transform p in patrolPoints)
+            {
+                if (p != null) list.Add(p);
+            }
+            if (list.Count != patrolPoints.Length)
+            {
+                Debug.LogWarning("[ShadowlopEnemyAI] 巡回ポイント(patrolPoints)に空の欄が " + (patrolPoints.Length - list.Count) + " 個あったので、とばしました。");
+            }
+            patrolPoints = list.ToArray();
+        }
+
         ChangeState(patrolPoints != null && patrolPoints.Length > 0 ? State.Patrol : State.Idle);
     }
 
