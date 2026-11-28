@@ -377,21 +377,29 @@ public static class CAnnexBuilder
         PlaceOnFloor("Pallet", gProps, 3f, C(0, 0, 8f).z, 0f, Anchor.Center, Anchor.Center, 0f);
         PlaceOnFloor("Garbage Bin", gProps, 16.5f, C(0, 0, 1.2f).z, 0f, Anchor.Center, Anchor.Center, 0f);
 
-        // B 倉庫: 棚の迷路
-        // 西の壁の rz18..24 は、6x3のホールへの黄色のドア。ドアの前(rz16.5..25.5)は空けておく
-        Row(new[] { "Shelf Variation 01", "Shelf Variation 03" }, 2.6f, C(0, 0, 12.6f).z, C(0, 0, 16.5f).z, true, 0f, 0f);
-        Row(new[] { "Shelf Variation 05" }, 2.6f, C(0, 0, 25.5f).z, C(0, 0, 29.5f).z, true, 0f, 0f);
-        Row(new[] { "Shelf Variation 02", "Shelf Variation 04", "Shelf Variation 06", "Shelves Empty" }, 6.6f, C(0, 0, 16f).z, C(0, 0, 29.4f).z, true, 0f, 0f);
-        Row(new[] { "Shelf Variation 05", "Shelf Variation 01" }, 10.6f, C(0, 0, 13f).z, C(0, 0, 24f).z, true, 0f, 0f);
-        Row(new[] { "Shelf Variation 03", "Shelves Empty", "Shelf Variation 06" }, 14.6f, C(0, 0, 18f).z, C(0, 0, 28f).z, true, 0f, 0f);
-        PlaceOnFloor("Crate Short", gProps, 4.3f, C(0, 0, 27.5f).z, 0f, Anchor.Center, Anchor.Center, 0f);
-        PlaceRotated("Shelf Variation 02", 8.6f, C(0, 0, 20.6f).z, Tipped(90f, 80f));
+        // B 倉庫: 棚の列(東西向き)。入口(南 x6..12、東 rz18..24、西 rz18..24)と、
+        //         真ん中の十字の通路(x6.5..11.5 / rz16.5..24.5)は空けておく
+        RowX(new[] { "Shelf Variation 01", "Shelf Variation 03" }, C(0, 0, 14.6f).z, 0.6f, 6.3f, 0f, 0f);
+        RowX(new[] { "Shelf Variation 05", "Shelves Empty" }, C(0, 0, 14.6f).z, 11.7f, 17.4f, 0f, 0f);
+        RowX(new[] { "Shelf Variation 02", "Shelf Variation 04" }, C(0, 0, 26f).z, 0.6f, 6.3f, 0f, 0f);
+        RowX(new[] { "Shelf Variation 06", "Shelf Variation 01" }, C(0, 0, 26f).z, 11.7f, 17.4f, 0f, 0f);
+        RowX(new[] { "Shelf Variation 03", "Shelves Empty", "Shelf Variation 05" }, C(0, 0, 29.2f).z, 0.6f, 17.4f, 0f, 0f);
+        PlaceOnFloor("Crate Short", gProps, 1.6f, C(0, 0, 17.6f).z, 0f, Anchor.Center, Anchor.Center, 0f);
+        // 少しだけ障害物(通路は2m以上残す。Player の体は 1.5m)
+        PlaceRotated("Crate Long", 10.6f, C(0, 0, 21.2f).z, Tipped(25f, 90f));
+        PlaceOnFloor("Cart", gProps, 7.6f, C(0, 0, 17.6f).z, 30f, Anchor.Center, Anchor.Center, 0f);
+        PlaceOnFloor("Pallet", gProps, 7.4f, C(0, 0, 23.9f).z, 15f, Anchor.Center, Anchor.Center, 0f);
+        PlaceOnFloor("Barrel", gProps, 14.4f, C(0, 0, 17.2f).z, 0f, Anchor.Center, Anchor.Center, 0f);
+        PlaceRotated("Barrel", 15.6f, C(0, 0, 16.8f).z, Tipped(60f, 90f));
+        GameObject bStack = PlaceOnFloor("Crate Short", gProps, 4.9f, C(0, 0, 17.3f).z, 20f, Anchor.Center, Anchor.Center, 0f);
+        StackOn(bStack, "Crate Short", 55f);
+        PlaceOnFloor("Garbage Bin", gProps, 13.8f, C(0, 0, 24.6f).z, 0f, Anchor.Center, Anchor.Center, 0f);
 
         // C 吹き抜け: 木箱、倒れた棚
         PlaceOnFloor("Crate Long", gProps, 20.8f, C(0, 0, 3.5f).z, 15f, Anchor.Center, Anchor.Center, 0f);
         PlaceRotated("Shelf Variation 04", 21f, C(0, 0, 14.5f).z, Tipped(0f, 85f));
-        PlaceOnFloor("Barrel", gProps, 28.5f, C(0, 0, 26f).z, 0f, Anchor.Center, Anchor.Center, 0f);
-        PlaceRotated("Barrel", 27f, C(0, 0, 25f).z, Tipped(40f, 90f));
+        PlaceOnFloor("Barrel", gProps, 19.5f, C(0, 0, 28.5f).z, 0f, Anchor.Center, Anchor.Center, 0f);
+        PlaceRotated("Barrel", 21f, C(0, 0, 27.5f).z, Tipped(40f, 90f));
         PlaceOnFloor("Pallet Variation 03", gProps, 21f, C(0, 0, 25f).z, 20f, Anchor.Center, Anchor.Center, 0f);
 
         // D 発電機室: 大きな機械(木箱を積んだ台)、配管、配電盤
@@ -404,8 +412,8 @@ public static class CAnnexBuilder
         WallDecor("Pipes 03", new Vector3(30.3f, 0.4f, C(0, 0, 8f).z), 0f);
 
         // E ロッカー室: ロッカー(空の棚)、ベンチ
-        Row(new[] { "Shelves Empty" }, 31.2f, C(0, 0, 13.5f).z, C(0, 0, 28.5f).z, true, 90f, 0f);
-        Row(new[] { "Shelves Empty" }, 41.0f, C(0, 0, 13.5f).z, C(0, 0, 25f).z, true, 270f, 0f);
+        Row(new[] { "Shelves Empty" }, 31.2f, C(0, 0, 13.5f).z, C(0, 0, 23.2f).z, true, 90f, 0f);
+        Row(new[] { "Shelves Empty" }, 41.0f, C(0, 0, 15f).z, C(0, 0, 29f).z, true, 270f, 0f);
         PlaceOnFloor("Pallet", gProps, 36f, C(0, 0, 17.5f).z, 90f, Anchor.Center, Anchor.Center, 0f);
         PlaceOnFloor("Pallet", gProps, 36f, C(0, 0, 22.5f).z, 90f, Anchor.Center, Anchor.Center, 0f);
 
@@ -423,7 +431,7 @@ public static class CAnnexBuilder
         WallDecor("Fusebox 02", new Vector3(3f, H + 1.6f, C(0, 0, 29.7f).z), 270f);
         WallDecor("Fusebox 01", new Vector3(7f, H + 1.6f, C(0, 0, 29.7f).z), 270f);
         WallDecor("Security Cam", new Vector3(17.6f, H + 6.5f, C(0, 0, 28.5f).z), 225f);
-        PlaceOnFloor("Shelves Empty", gProps, 15f, C(0, 0, 22.6f).z, 0f, Anchor.Center, Anchor.Center, H);
+        PlaceOnFloor("Shelves Empty", gProps, 15f, C(0, 0, 28.6f).z, 0f, Anchor.Center, Anchor.Center, H);
 
         // I 制御室: 操作台(長い木箱)、地図
         PlaceOnFloor("Crate Long", gProps, 37.5f, C(0, 0, 27.4f).z, 90f, Anchor.Center, Anchor.Center, H);
@@ -463,7 +471,7 @@ public static class CAnnexBuilder
     private static void BuildCItems()
     {
         PlaceItemPrefab(YellowCardPath, new Vector3(5f, H + 0.9f, C(0, 0, 25.5f).z), "黄色のカードキー", true);
-        PlaceBattery("BatteryAA", new Vector3(4.6f, 0.1f, C(0, 0, 15f).z), "電池(小)");
+        PlaceBattery("BatteryAA", new Vector3(2.5f, 0.1f, C(0, 0, 27.6f).z), "電池(小)");
         PlaceBattery("BatteryC", new Vector3(40f, 0.1f, C(0, 0, 2f).z), "電池(大)");
         PlaceBattery("BatteryAA", new Vector3(15.5f, H + 0.1f, C(0, 0, 2.5f).z), "電池(小)");
         Spot("メモ: 黄色のカードは2階の警備室", new Vector3(40.5f, 0.1f, C(0, 0, 27.5f).z), new Color(0.75f, 0.6f, 0.45f));
@@ -676,10 +684,10 @@ public static class CAnnexBuilder
         // 実験室: 手術台、薬品棚
         PlaceOnFloor("Crate Long", gProps, 54f, AZv(31f), 0f, Anchor.Center, Anchor.Center, y);
         Row(new[] { "Shelf Variation 05", "Shelf Variation 03" }, 49.2f, AZv(34f), AZv(41f), true, 90f, y);
-        PlaceRotated("Cart", 57f, AZv(37f), Tipped(20f, 85f), y);
+        PlaceRotated("Cart", 53.5f, AZv(40f), Tipped(20f, 85f), y);
         // 標本保管庫: ガラスケースの代わりに棚の列
-        Row(new[] { "Shelf Variation 06", "Shelves Empty", "Shelf Variation 01" }, 52f, AZv(4f), AZv(20f), true, 0f, y);
-        Row(new[] { "Shelf Variation 02", "Shelf Variation 04" }, 56.5f, AZv(4f), AZv(14f), true, 0f, y);
+        Row(new[] { "Shelf Variation 06", "Shelves Empty", "Shelf Variation 01" }, 54f, AZv(3f), AZv(20f), true, 0f, y);
+        Row(new[] { "Shelf Variation 02", "Shelf Variation 04" }, 57.6f, AZv(2.5f), AZv(10.5f), true, 0f, y);
         // 所長室: 机、本棚
         Desk(72f, AZv(48f), y);
         Row(new[] { "Shelf Variation 01", "Shelf Variation 05" }, 77f, AZv(43.5f), AZv(53f), true, 270f, y);
@@ -707,7 +715,7 @@ public static class CAnnexBuilder
         PlaceOnFloor("Crate Short", gProps, 53.5f, AZv(23.5f), 0f, Anchor.Center, Anchor.Center, y);
         PlaceOnFloor("Crate Long", gProps, 73f, AZv(23.5f), 90f, Anchor.Center, Anchor.Center, y);
         PlaceRotated("Crate Long", 60f, AZv(5.5f), Tipped(-12f, 90f));
-        PlaceOnFloor("Pallet Variation 06", gProps, 68f, AZv(14f), 0f, Anchor.Center, Anchor.Center, y);
+        PlaceOnFloor("Pallet Variation 06", gProps, 57f, AZv(19f), 0f, Anchor.Center, Anchor.Center, y);
         // 配管室の中(低い天井の下)
         WallDecor("Pipes 02", new Vector3(77.7f, 0.2f, AZv(15f)), 180f);
     }
@@ -989,10 +997,36 @@ public static class CAnnexBuilder
             if (g == null) break;
             Bounds b;
             if (!TryGetBounds(g, out b)) break;
+            // 棚の長い辺を、列の向き(z)にそろえる(横向きのままだと、列が壁のようにつながってしまう)
+            if (alongZ && b.size.x > b.size.z * 1.15f)
+            {
+                g.transform.rotation = Quaternion.Euler(0f, yaw + 90f, 0f);
+                if (!TryGetBounds(g, out b)) break;
+            }
             float len = b.size.z;
             if (z + len > zMax + 0.2f) { Object.DestroyImmediate(g); break; }
             g.transform.position += new Vector3(x - b.center.x, floorY - b.min.y, z - b.min.z);
             z += len + 0.05f;
+        }
+    }
+
+    /// <summary>東西(X方向)に、物を並べる</summary>
+    private static void RowX(string[] names, float z, float xStart, float xEnd, float yaw, float floorY)
+    {
+        float x = Mathf.Min(xStart, xEnd);
+        float xMax = Mathf.Max(xStart, xEnd);
+        int i = 0, guard = 0;
+        while (x < xMax && guard++ < 30)
+        {
+            GameObject g = Spawn(names[i % names.Length], gProps, Vector3.zero, yaw);
+            i++;
+            if (g == null) break;
+            Bounds b;
+            if (!TryGetBounds(g, out b)) break;
+            float len = b.size.x;
+            if (x + len > xMax + 0.2f) { Object.DestroyImmediate(g); break; }
+            g.transform.position += new Vector3(x - b.min.x, floorY - b.min.y, z - b.center.z);
+            x += len + 0.05f;
         }
     }
 
