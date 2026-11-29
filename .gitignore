@@ -108,3 +108,5 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 *_blend.zip
+*.mp4
+*.mp4.meta
