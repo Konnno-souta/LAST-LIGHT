@@ -1,0 +1,27 @@
+{
+    "name": "Video.Recording.Editor",
+    "rootNamespace": "",
+    "references": [
+        "Unity.Recorder",
+        "Unity.Recorder.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "HAS_UNITY_RECORDER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.recorder",
+            "expression": "4.0.0",
+            "define": "HAS_UNITY_RECORDER"
+        }
+    ],
+    "noEngineReferences": false
+}

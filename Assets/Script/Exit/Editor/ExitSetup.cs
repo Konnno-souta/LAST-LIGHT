@@ -5,108 +5,220 @@ using UnityEngine;
 
 /// <summary>
 /// 脱出の準備をするツール。
-///  Tools/Exit/1. 非常口の鍵を作る        … モデル・アイコン・プレハブ・アイテム図鑑の登録・Tag
-///  Tools/Exit/2. 脱出のドアを作る        … 3x3の部屋の EXIT のドア(Wall Door)に、脱出の仕組みを付ける
-///  Tools/Exit/3. 選んだ場所に非常口の鍵を置く
+///  Tools/Exit/1. 非常口のカードキーを作る   … 赤のカードキーをもとに、緑の「EXIT」カードを作る。
+///                                            シーンにある古い「非常口の鍵」は、カードに置きかえる
+///  Tools/Exit/2. 脱出のドアを作る           … 3x3の部屋の EXIT のドア(Wall Door)に、脱出の仕組みを付ける
+///  Tools/Exit/3. 選んだ場所に非常口のカードキーを置く
+///  Tools/Exit/4. エンドロールのシーンを作る  … CreditsSceneBuilder.cs
 /// </summary>
 public static class ExitSetup
 {
-    private const string Tag = "ExitKey";
-    private const string ItemName = "非常口の鍵";
+    private const string Tag = "ExitKey";   // 中の名前は前と同じ(ドアやアイテム図鑑がそのまま使える)
+    private const string ItemName = "非常口のカードキー";
     private const string Description =
-        "赤い札に「EXIT」と書かれた、古い真鍮の鍵。\n" +
+        "緑のラインが入った、非常口のカードキー。\n" +
         "スタート地点の、EXIT のドアを開けられる。\n" +
         "<color=#9A9A9A>これがあれば、ここから出られる。</color>";
 
-    private const string ModelDir = "Assets/Model/ExitKey";
-    private const string PrefabDir = "Assets/Prefab/ExitKey";
-    private const string MatDir = "Assets/Material/ExitKey";
-    private const string IconPath = ModelDir + "/ExitKey_Icon.png";
-    private const string TagTexPath = ModelDir + "/ExitKey_Tag.png";
-    private const string MeshPath = ModelDir + "/ExitKey_Mesh.asset";
-    private const string DisplayPath = PrefabDir + "/ExitKey_Display.prefab";
-    private const string WorldPath = PrefabDir + "/ExitKey_World.prefab";
+    private const string SrcWorldPath = "Assets/Prefab/KeyCard/KeyCard_Red.prefab";
+    private const string SrcDisplayPath = "Assets/Prefab/KeyCard/KeyCard_Red_Display.prefab";
+    private const string SrcMatPath = "Assets/Material/KeyCard/KeyCard_Red.mat";
+
+    private const string TexPath = "Assets/Model/KeyCard/Exit/KeyCard_Exit.png";
+    private const string IconPath = "Assets/Model/KeyCard/Icon/KeyCard_Exit_Icon.png";
+    private const string MatPath = "Assets/Material/KeyCard/KeyCard_Exit.mat";
+    private const string WorldPath = "Assets/Prefab/KeyCard/KeyCard_Exit.prefab";
+    private const string DisplayPath = "Assets/Prefab/KeyCard/KeyCard_Exit_Display.prefab";
+
+    private const string OldKeyWorldPath = "Assets/Prefab/ExitKey/ExitKey_World.prefab";
+
+    private static readonly Color GlowColor = new Color(0.35f, 1f, 0.5f);
 
     // =====================================================================
-    // 1. 鍵を作る
+    // 1. カードキーを作る
     // =====================================================================
-    [MenuItem("Tools/Exit/1. 非常口の鍵を作る", false, 1)]
-    public static void CreateKey()
+    [MenuItem("Tools/Exit/1. 非常口のカードキーを作る", false, 1)]
+    public static void CreateCard()
     {
         if (EditorApplication.isPlaying) { EditorUtility.DisplayDialog("Exit", "プレイ中は使えません。", "OK"); return; }
 
-        EnsureFolder(ModelDir); EnsureFolder(PrefabDir); EnsureFolder(MatDir);
-        EnsureTag(Tag);
-
-        Sprite icon = ImportSprite(IconPath);
-        Texture2D tagTex = ImportTexture(TagTexPath);
-
-        Material brass = MakeMaterial(MatDir + "/ExitKey_Brass.mat", new Color(0.78f, 0.6f, 0.28f), null, 0.9f, 0.62f, new Color(0.25f, 0.17f, 0.05f));
-        Material tagMat = MakeMaterial(MatDir + "/ExitKey_Tag.mat", Color.white, tagTex, 0f, 0.3f, new Color(0.35f, 0.04f, 0.04f));
-
-        Mesh mesh = BuildKeyMesh();
-        Mesh old = AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath);
-        if (old != null) { old.Clear(); EditorUtility.CopySerialized(mesh, old); mesh = old; }
-        else AssetDatabase.CreateAsset(mesh, MeshPath);
-
-        // インベントリで見せる用
-        GameObject display = new GameObject("ExitKey_Display");
-        AddModel(display.transform, mesh, brass, tagMat, 1f);
-        GameObject displayPrefab = PrefabUtility.SaveAsPrefabAsset(display, DisplayPath);
-        Object.DestroyImmediate(display);
-
-        // 床に置く用(拾える)
-        GameObject world = new GameObject("ExitKey");
-        world.tag = Tag;
-        BoxCollider col = world.AddComponent<BoxCollider>();
-        col.isTrigger = true;
-        col.size = new Vector3(1.6f, 1.6f, 1.6f);
-        col.center = new Vector3(0f, 0.6f, 0f);
-        System.Type pickupType = FindType("ItemPickup");
-        if (pickupType != null) world.AddComponent(pickupType);
-
-        GameObject vis = new GameObject("Visual");
-        vis.transform.SetParent(world.transform, false);
-        vis.transform.localPosition = new Vector3(0f, 0.55f, 0f);
-        AddModel(vis.transform, mesh, brass, tagMat, 1.6f);
-        GameObject lightGo = new GameObject("Glow");
-        lightGo.transform.SetParent(vis.transform, false);
-        lightGo.transform.localPosition = new Vector3(0f, 0.25f, 0f);
-        Light l = lightGo.AddComponent<Light>();
-        l.type = LightType.Point;
-        l.color = new Color(1f, 0.78f, 0.45f);
-        l.range = 2.5f;
-        l.intensity = 1.2f;
-        l.shadows = LightShadows.None;
-        vis.AddComponent<ExitKeyVisual>();
-
-        GameObject worldPrefab = PrefabUtility.SaveAsPrefabAsset(world, WorldPath);
-        Object.DestroyImmediate(world);
-
-        // ItemPickup に図鑑を入れる
-        ScriptableObject db = FindItemDatabase();
-        if (worldPrefab != null && pickupType != null && db != null)
+        GameObject srcWorld = AssetDatabase.LoadAssetAtPath<GameObject>(SrcWorldPath);
+        GameObject srcDisplay = AssetDatabase.LoadAssetAtPath<GameObject>(SrcDisplayPath);
+        if (srcWorld == null || srcDisplay == null)
         {
-            GameObject root = PrefabUtility.LoadPrefabContents(WorldPath);
-            Component p = root.GetComponent(pickupType);
-            SerializedObject so = new SerializedObject(p);
-            SerializedProperty dbProp = so.FindProperty("itemDatabase");
-            if (dbProp != null) dbProp.objectReferenceValue = db;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            PrefabUtility.SaveAsPrefabAsset(root, WorldPath);
-            PrefabUtility.UnloadPrefabContents(root);
+            EditorUtility.DisplayDialog("Exit", "赤のカードキーのプレハブが見つかりません。\n" + SrcWorldPath + "\n" + SrcDisplayPath, "OK");
+            return;
         }
 
+        EnsureTag(Tag);
+        Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(TexPath);
+        Sprite icon = ImportSprite(IconPath);
+        if (tex == null) Debug.LogWarning("[Exit] カードの絵が見つかりません: " + TexPath);
+
+        // マテリアル(赤のカードのコピーに、緑の絵をはる)
+        Material srcMat = AssetDatabase.LoadAssetAtPath<Material>(SrcMatPath);
+        if (srcMat == null)
+        {
+            Renderer rr = srcWorld.GetComponentInChildren<Renderer>(true);
+            if (rr != null) srcMat = rr.sharedMaterial;
+        }
+        Material exitMat = AssetDatabase.LoadAssetAtPath<Material>(MatPath);
+        if (exitMat == null)
+        {
+            exitMat = srcMat != null ? new Material(srcMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            AssetDatabase.CreateAsset(exitMat, MatPath);
+        }
+        else if (srcMat != null)
+        {
+            exitMat.CopyPropertiesFromMaterial(srcMat);
+            exitMat.shader = srcMat.shader;
+        }
+        if (tex != null)
+        {
+            if (exitMat.HasProperty("_BaseMap")) exitMat.SetTexture("_BaseMap", tex);
+            if (exitMat.HasProperty("_MainTex")) exitMat.SetTexture("_MainTex", tex);
+            if (exitMat.HasProperty("_EmissionMap")) exitMat.SetTexture("_EmissionMap", tex);
+        }
+        EditorUtility.SetDirty(exitMat);
+
+        // プレハブ(赤のカードをコピーして、色と Tag を変える)
+        GameObject worldPrefab = CopyCardPrefab(SrcWorldPath, WorldPath, "KeyCard_Exit", srcMat, exitMat, true);
+        GameObject displayPrefab = CopyCardPrefab(SrcDisplayPath, DisplayPath, "KeyCard_Exit_Display", srcMat, exitMat, false);
+
+        ScriptableObject db = FindItemDatabase();
         if (db != null) RegisterItem(db, displayPrefab, icon);
         AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
+
+        // シーンの古い「非常口の鍵」を、カードに置きかえる
+        int replaced = ReplaceOldKeys(worldPrefab);
+        int doors = UpdateExitDoorTexts();
 
         EditorUtility.DisplayDialog("Exit",
-            "「非常口の鍵」を作りました。\n\n" +
+            "「非常口のカードキー」を作りました。\n\n" +
             "・プレハブ: " + WorldPath + "\n" +
-            "・アイテム図鑑に登録: " + (db != null ? "OK" : "図鑑が見つからない") + "\n" +
-            "・Tag: " + Tag + "\n\n" +
-            "次に Tools/Exit/2 で、EXIT のドアに脱出の仕組みを付けてください。", "OK");
+            "・アイテム図鑑: " + (db != null ? "登録しました" : "見つかりません") + "\n" +
+            "・シーンの古い鍵をカードに置きかえ: " + replaced + " 個\n" +
+            (doors > 0 ? "・EXIT のドアの表示も、カード用に直しました\n" : "") +
+            (replaced == 0 ? "\nシーンに古い鍵がありませんでした。\nTools/Exit/3 で、カードを置いてください。\n" : "") +
+            "\n最後に、シーンを保存してください。", "OK");
+    }
+
+    private static GameObject CopyCardPrefab(string src, string dst, string newName, Material srcMat, Material exitMat, bool isWorld)
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(dst) == null)
+        {
+            if (!AssetDatabase.CopyAsset(src, dst))
+            {
+                Debug.LogError("[Exit] コピーできません: " + src + " → " + dst);
+                return null;
+            }
+        }
+
+        GameObject root = PrefabUtility.LoadPrefabContents(dst);
+        root.name = newName;
+        if (isWorld) root.tag = Tag;
+
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            Material[] mats = r.sharedMaterials;
+            bool changed = false;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                if (mats[i] == srcMat || mats[i].name.Contains("KeyCard_Red"))
+                {
+                    mats[i] = exitMat;
+                    changed = true;
+                }
+            }
+            if (changed) r.sharedMaterials = mats;
+        }
+
+        foreach (Light l in root.GetComponentsInChildren<Light>(true))
+        {
+            l.color = GlowColor;
+        }
+
+        GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, dst);
+        PrefabUtility.UnloadPrefabContents(root);
+        return saved;
+    }
+
+    private static int ReplaceOldKeys(GameObject cardPrefab)
+    {
+        if (cardPrefab == null) return 0;
+        List<GameObject> olds = new List<GameObject>();
+        foreach (GameObject root in EditorSceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (!PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)) continue;
+                GameObject src = PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject);
+                string srcPath = src != null ? AssetDatabase.GetAssetPath(src) : "";
+                if (srcPath == OldKeyWorldPath) olds.Add(t.gameObject);
+            }
+        }
+
+        System.Type pickupType = FindType("ItemPickup");
+        foreach (GameObject old in olds)
+        {
+            GameObject card = (GameObject)PrefabUtility.InstantiatePrefab(cardPrefab, old.scene);
+            Undo.RegisterCreatedObjectUndo(card, "Exit card");
+            if (old.transform.parent != null) Undo.SetTransformParent(card.transform, old.transform.parent, "Exit card");
+            card.transform.position = old.transform.position;
+            card.transform.rotation = Quaternion.Euler(0f, old.transform.eulerAngles.y, 0f) * cardPrefab.transform.rotation;
+            card.transform.SetSiblingIndex(old.transform.GetSiblingIndex());
+
+            if (pickupType != null)
+            {
+                Component oldPickup = old.GetComponent(pickupType);
+                Component mine = card.GetComponent(pickupType);
+                if (oldPickup != null && mine != null) CopyPrompt(oldPickup, mine);
+                else if (mine != null) CopyPromptFromAny(pickupType, mine);
+            }
+            Undo.DestroyObjectImmediate(old);
+        }
+
+        if (olds.Count > 0) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        return olds.Count;
+    }
+
+    private static void CopyPrompt(Component srcComp, Component dstComp)
+    {
+        SerializedObject a = new SerializedObject(srcComp);
+        SerializedObject b = new SerializedObject(dstComp);
+        foreach (string p in new[] { "promptUI", "promptText", "itemDatabase" })
+        {
+            SerializedProperty pa = a.FindProperty(p), pb = b.FindProperty(p);
+            if (pa != null && pb != null && pa.objectReferenceValue != null) pb.objectReferenceValue = pa.objectReferenceValue;
+        }
+        b.ApplyModifiedProperties();
+    }
+
+    private static void CopyPromptFromAny(System.Type pickupType, Component mine)
+    {
+        foreach (Object other in Object.FindObjectsByType(pickupType, FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (other == mine) continue;
+            SerializedProperty pu = new SerializedObject(other).FindProperty("promptUI");
+            if (pu == null || pu.objectReferenceValue == null) continue;
+            CopyPrompt((Component)other, mine);
+            return;
+        }
+    }
+
+    private static int UpdateExitDoorTexts()
+    {
+        int n = 0;
+        foreach (ExitDoor d in Object.FindObjectsByType<ExitDoor>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            SerializedObject so = new SerializedObject(d);
+            so.FindProperty("promptHasKey").stringValue = "非常口のカードキーを使う（Eキー）";
+            so.FindProperty("lockedText").stringValue = "カードキーが必要だ…\nどこかに「非常口のカードキー」があるはずだ。";
+            so.ApplyModifiedProperties();
+            n++;
+        }
+        return n;
     }
 
     // =====================================================================
@@ -204,15 +316,15 @@ public static class ExitSetup
         Selection.activeGameObject = trig;
         EditorUtility.DisplayDialog("Exit",
             "EXIT のドアに、脱出の仕組みを付けました。(" + door.name + ")\n\n" +
-            "・近づいて E: 鍵が無ければ「鍵がかかっている」\n" +
-            "・非常口の鍵を持っていれば、脱出してクリア画面\n\n" +
+            "・近づいて E: カードが無ければ「カードキーが必要」\n" +
+            "・非常口のカードキーを持っていれば、脱出の演出 → エンドロール\n\n" +
             "表示の UI が空の時は、ExitDoor_Trigger の Prompt UI / Prompt Text に、\nほかのドアと同じ物を入れてください。", "OK");
     }
 
     // =====================================================================
-    // 3. 鍵を置く
+    // 3. カードキーを置く
     // =====================================================================
-    [MenuItem("Tools/Exit/3. 選んだ場所に非常口の鍵を置く", false, 40)]
+    [MenuItem("Tools/Exit/3. 選んだ場所に非常口のカードキーを置く", false, 40)]
     public static void PlaceKey()
     {
         if (EditorApplication.isPlaying) return;
@@ -261,122 +373,6 @@ public static class ExitSetup
 
         Selection.activeGameObject = key;
         EditorSceneManager.MarkSceneDirty(key.scene);
-    }
-
-    // =====================================================================
-    // モデル
-    // =====================================================================
-    private static void AddModel(Transform parent, Mesh mesh, Material brass, Material tag, float scale)
-    {
-        GameObject m = new GameObject("Model");
-        m.transform.SetParent(parent, false);
-        m.transform.localScale = Vector3.one * scale;
-        m.transform.localRotation = Quaternion.Euler(0f, 0f, 25f);
-        m.AddComponent<MeshFilter>().sharedMesh = mesh;
-        MeshRenderer r = m.AddComponent<MeshRenderer>();
-        r.sharedMaterials = new[] { brass, tag };
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-    }
-
-    private class MB
-    {
-        public List<Vector3> v = new List<Vector3>();
-        public List<Vector3> n = new List<Vector3>();
-        public List<Vector2> uv = new List<Vector2>();
-        public List<int>[] tris = { new List<int>(), new List<int>() };
-
-        public void Quad(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, bool flip = false)
-        {
-            Vector3 nn = Vector3.Cross(b - a, d - a).normalized;
-            int i = v.Count;
-            v.Add(a); v.Add(b); v.Add(c); v.Add(d);
-            n.Add(nn); n.Add(nn); n.Add(nn); n.Add(nn);
-            uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud);
-            if (flip) tris[sub].AddRange(new[] { i, i + 2, i + 3, i, i + 1, i + 2 });
-            else tris[sub].AddRange(new[] { i, i + 3, i + 2, i, i + 2, i + 1 });
-        }
-
-        public void Box(int sub, Vector3 c, Vector3 s, bool tagUV = false)
-        {
-            Vector3 h = s * 0.5f;
-            Vector3[] p =
-            {
-                c + new Vector3(-h.x, -h.y, -h.z), c + new Vector3(h.x, -h.y, -h.z), c + new Vector3(h.x, h.y, -h.z), c + new Vector3(-h.x, h.y, -h.z),
-                c + new Vector3(-h.x, -h.y, h.z), c + new Vector3(h.x, -h.y, h.z), c + new Vector3(h.x, h.y, h.z), c + new Vector3(-h.x, h.y, h.z)
-            };
-            Vector2 z = Vector2.zero;
-            Vector2 u0 = new Vector2(0, 0), u1 = new Vector2(1, 0), u2 = new Vector2(1, 1), u3 = new Vector2(0, 1);
-            // 前と後ろ(札の文字が見える面)
-            Quad(sub, p[0], p[3], p[2], p[1], tagUV ? u0 : z, tagUV ? u3 : z, tagUV ? u2 : z, tagUV ? u1 : z, true);
-            Quad(sub, p[5], p[6], p[7], p[4], tagUV ? u0 : z, tagUV ? u3 : z, tagUV ? u2 : z, tagUV ? u1 : z, true);
-            Vector2 e = new Vector2(0.02f, 0.5f);
-            Quad(sub, p[4], p[7], p[3], p[0], e, e, e, e, true);
-            Quad(sub, p[1], p[2], p[6], p[5], e, e, e, e, true);
-            Quad(sub, p[3], p[7], p[6], p[2], e, e, e, e, true);
-            Quad(sub, p[4], p[0], p[1], p[5], e, e, e, e, true);
-        }
-
-        // X 方向に伸びる円柱
-        public void CylinderX(int sub, float x0, float x1, float r, int seg)
-        {
-            for (int i = 0; i < seg; i++)
-            {
-                float a0 = i * Mathf.PI * 2f / seg, a1 = (i + 1) * Mathf.PI * 2f / seg;
-                Vector3 d0 = new Vector3(0, Mathf.Cos(a0), Mathf.Sin(a0)) * r;
-                Vector3 d1 = new Vector3(0, Mathf.Cos(a1), Mathf.Sin(a1)) * r;
-                Quad(sub, new Vector3(x0, 0, 0) + d0, new Vector3(x1, 0, 0) + d0, new Vector3(x1, 0, 0) + d1, new Vector3(x0, 0, 0) + d1, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
-            }
-        }
-
-        // XY 平面の輪(持ち手)
-        public void Torus(int sub, Vector3 c, float R, float r, int segU, int segV)
-        {
-            for (int i = 0; i < segU; i++)
-            {
-                for (int j = 0; j < segV; j++)
-                {
-                    Vector3 a = TP(c, R, r, i, j, segU, segV), b = TP(c, R, r, i + 1, j, segU, segV);
-                    Vector3 cc = TP(c, R, r, i + 1, j + 1, segU, segV), d = TP(c, R, r, i, j + 1, segU, segV);
-                    Quad(sub, a, d, cc, b, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
-                }
-            }
-        }
-
-        private static Vector3 TP(Vector3 c, float R, float r, int i, int j, int su, int sv)
-        {
-            float u = i * Mathf.PI * 2f / su, w = j * Mathf.PI * 2f / sv;
-            Vector3 ring = new Vector3(Mathf.Cos(u), Mathf.Sin(u), 0f);
-            return c + ring * (R + r * Mathf.Cos(w)) + new Vector3(0, 0, r * Mathf.Sin(w));
-        }
-
-        public Mesh ToMesh()
-        {
-            Mesh m = new Mesh { name = "ExitKey_Mesh" };
-            m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv);
-            m.subMeshCount = 2;
-            m.SetTriangles(tris[0], 0); m.SetTriangles(tris[1], 1);
-            m.RecalculateNormals();
-            m.RecalculateBounds();
-            return m;
-        }
-    }
-
-    private static Mesh BuildKeyMesh()
-    {
-        MB mb = new MB();
-        // 持ち手の輪
-        mb.Torus(0, new Vector3(-0.07f, 0f, 0f), 0.045f, 0.012f, 28, 10);
-        // 軸
-        mb.CylinderX(0, -0.03f, 0.17f, 0.01f, 12);
-        mb.Box(0, new Vector3(-0.024f, 0f, 0f), new Vector3(0.012f, 0.03f, 0.03f));
-        // 歯
-        mb.Box(0, new Vector3(0.135f, -0.022f, 0f), new Vector3(0.016f, 0.03f, 0.008f));
-        mb.Box(0, new Vector3(0.162f, -0.028f, 0f), new Vector3(0.016f, 0.042f, 0.008f));
-        mb.Box(0, new Vector3(0.148f, -0.014f, 0f), new Vector3(0.012f, 0.014f, 0.008f));
-        // 札をつなぐ小さな輪と札
-        mb.Box(0, new Vector3(-0.13f, -0.02f, 0f), new Vector3(0.006f, 0.04f, 0.006f));
-        mb.Box(1, new Vector3(-0.15f, -0.075f, 0f), new Vector3(0.1f, 0.05f, 0.006f), true);
-        return mb.ToMesh();
     }
 
     // =====================================================================

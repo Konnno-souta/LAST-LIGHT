@@ -4,14 +4,15 @@ using UnityEngine;
 
 /// <summary>
 /// 脱出のドア(スタート地点の EXIT のドア)。
-/// 近づいて E キー: 「非常口の鍵」を持っていれば、鍵を使って脱出 → クリア画面。
-///                  持っていなければ「鍵がかかっている」と表示。
+/// 近づいて E キー: 「非常口のカードキー」を持っていれば、ドアが開いて脱出の演出(EscapeEnding)へ。
+///                  持っていなければ「カードキーが必要」と表示。
 /// このオブジェクトには、プレイヤーが入れる大きさの Trigger の Collider を付ける。
 /// Tools/Exit/2 で自動で作れる。
+/// このオブジェクトの前(青い矢印 = forward)が、ドアの外(脱出口)の向き。
 /// </summary>
 public class ExitDoor : MonoBehaviour
 {
-    [Header("鍵")]
+    [Header("カードキー")]
     [SerializeField] private string requiredKeyTag = "ExitKey";
     [SerializeField] private KeyCode interactKey = KeyCode.E;
 
@@ -19,9 +20,9 @@ public class ExitDoor : MonoBehaviour
     [SerializeField] private GameObject promptUI;
     [SerializeField] private TMP_Text promptText;
     [SerializeField] private string promptNoKey = "EXIT のドアを調べる（Eキー）";
-    [SerializeField] private string promptHasKey = "非常口の鍵を使う（Eキー）";
+    [SerializeField] private string promptHasKey = "非常口のカードキーを使う（Eキー）";
     [TextArea]
-    [SerializeField] private string lockedText = "鍵がかかっている…\nどこかに「非常口の鍵」があるはずだ。";
+    [SerializeField] private string lockedText = "カードキーが必要だ…\nどこかに「非常口のカードキー」があるはずだ。";
     [SerializeField] private float messageTime = 2.5f;
 
     [Header("扉の見た目(空でもよい。指定すると、脱出の時に横へずれて開く)")]
@@ -29,8 +30,14 @@ public class ExitDoor : MonoBehaviour
     [SerializeField] private Vector3 openOffset = new Vector3(0f, 0f, 1.6f);
     [SerializeField] private float openTime = 1.4f;
 
-    [Header("クリア画面")]
-    [SerializeField] private string titleSceneName = "Titlle";
+    [Header("脱出口の位置(このオブジェクトから見た位置)")]
+    [Tooltip("ドアの真ん中。z = 前へ何m、y = 床から何m")]
+    [SerializeField] private Vector3 doorCenter = new Vector3(0f, 2.4f, 1.2f);
+    [Tooltip("ドアの穴の大きさ(幅, 高さ)。この奥に真っ暗な空間を作る")]
+    [SerializeField] private Vector2 doorSize = new Vector2(4.5f, 4.8f);
+
+    [Header("エンディング")]
+    [SerializeField] private EscapeEnding.Settings ending = new EscapeEnding.Settings();
 
     private bool playerInRange;
     private bool escaping;
@@ -85,15 +92,23 @@ public class ExitDoor : MonoBehaviour
         escaping = true;
         HidePrompt();
 
-        // プレイヤーを止める
-        HorrorPlayerController player = FindFirstObjectByType<HorrorPlayerController>();
-        if (player != null) player.enabled = false;
+        float clearTime = Time.timeSinceLevelLoad;
+
+        // ゲームを止めて、カメラを自由にする
+        EscapeEnding ender = EscapeEnding.Prepare(clearTime, ending);
+
+        // カメラをドアの前へ
+        Vector3 center = transform.TransformPoint(doorCenter);
+        Vector3 outward = transform.forward;
+        outward.y = 0f;
+        outward.Normalize();
+        ender.MakeVoid(center, outward, doorSize);
 
         SEManager.Play(SEManager.Bank.doorUnlock);
-        yield return new WaitForSecondsRealtime(0.6f);
-        SEManager.Play(SEManager.Bank.doorOpen);
+        yield return ender.MoveToDoor(center, outward);
 
         // 扉を開ける(見た目を指定した時だけ)
+        SEManager.Play(SEManager.Bank.doorOpen);
         if (doorVisual != null)
         {
             Vector3 start = doorVisual.localPosition;
@@ -106,12 +121,13 @@ public class ExitDoor : MonoBehaviour
                 yield return null;
             }
         }
+        else
+        {
+            yield return new WaitForSecondsRealtime(0.6f);
+        }
 
-        // カメラも止める(マウスで見回せないように)
-        HorrorCameraFollow cam = FindFirstObjectByType<HorrorCameraFollow>();
-        if (cam != null) cam.enabled = false;
-
-        ExitClearScreen.Show(Time.timeSinceLevelLoad, titleSceneName);
+        // 暗闇へ吸い込まれる → 文章 → ゲームクリア → エンドロール
+        ender.Run(center, outward);
     }
 
     // ---------------- 表示 ----------------
@@ -152,5 +168,15 @@ public class ExitDoor : MonoBehaviour
     private static bool IsPlayer(Collider other)
     {
         return other.CompareTag("Player") || other.GetComponentInParent<HorrorPlayerController>() != null;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Vector3 c = transform.TransformPoint(doorCenter);
+        Gizmos.color = Color.green;
+        Gizmos.matrix = Matrix4x4.TRS(c, transform.rotation, Vector3.one);
+        Gizmos.DrawWireCube(Vector3.zero, new Vector3(doorSize.x, doorSize.y, 0.05f));
+        Gizmos.matrix = Matrix4x4.identity;
+        Gizmos.DrawLine(c, c + transform.forward * 3f);
     }
 }
