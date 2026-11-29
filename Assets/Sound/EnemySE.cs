@@ -10,6 +10,7 @@ using UnityEngine.AI;
 public class EnemySE : MonoBehaviour
 {
     private static readonly HashSet<EnemySE> chasing = new HashSet<EnemySE>();
+    private static readonly HashSet<EnemySE> all = new HashSet<EnemySE>();
     private static float lastStingerTime = -999f;
 
     /// <summary>どれか1体でも追いかけ中か</summary>
@@ -19,6 +20,7 @@ public class EnemySE : MonoBehaviour
     private static void ResetStatics()
     {
         chasing.Clear();
+        all.Clear();
         lastStingerTime = -999f;
     }
 
@@ -67,15 +69,57 @@ public class EnemySE : MonoBehaviour
         growlTimer = Random.Range(idleInterval.x, idleInterval.y);
     }
 
+    private void OnEnable()
+    {
+        all.Add(this);
+    }
+
     private void OnDisable()
     {
         chasing.Remove(this);
+        all.Remove(this);
+    }
+
+    private void OnDestroy()
+    {
+        all.Remove(this);
+    }
+
+    /// <summary>
+    /// 全部の敵の声と足音を、すぐに止める(ゲームオーバーの画面が出た時など)。
+    /// 止めたあとは、もう鳴らさない。
+    /// </summary>
+    public static void StopAll()
+    {
+        foreach (EnemySE e in new List<EnemySE>(all))
+        {
+            if (e == null) continue;
+            if (e.voice != null) e.voice.Stop();
+            e.enabled = false;
+        }
+        chasing.Clear();
+
+        // 共通のスピーカーで鳴っている、敵の音も止める
+        SEBank b = SEManager.Bank;
+        SEManager.StopGroup(b.enemyStep);
+        SEManager.StopGroup(b.enemyIdle);
+        SEManager.StopGroup(b.enemyChase);
+        SEManager.StopGroup(b.enemyAttack);
+        SEManager.StopGroup(b.enemyHurt);
+        SEManager.StopGroup(b.stinger);
     }
 
     private void Update()
     {
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
+
+        // ゲームオーバーの画面が出ている間は、鳴らさない
+        if (SEManager.SilenceWorld)
+        {
+            if (voice != null && voice.isPlaying) voice.Stop();
+            return;
+        }
 
         string state = stateField.GetName();
         if (state != lastState)

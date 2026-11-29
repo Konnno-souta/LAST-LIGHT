@@ -70,6 +70,15 @@ public class SEManager : MonoBehaviour
     private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode loadMode)
     {
         SilenceWorld = false;
+
+        // 前のシーンで鳴らした音(長い心臓の音など)が、次のシーンまで残らないように止める
+        if (loadMode == UnityEngine.SceneManagement.LoadSceneMode.Single && instance != null)
+        {
+            foreach (AudioSource s in instance.voices)
+            {
+                if (s != null && s.isPlaying) s.Stop();
+            }
+        }
     }
 
     private void Awake()
@@ -148,6 +157,17 @@ public class SEManager : MonoBehaviour
         AudioClip c = g.Pick(out gain);
         source.pitch = g.PickPitch();
         source.PlayOneShot(c, g.volume * gain * volumeScale * SEVolume);
+    }
+
+    /// <summary>このグループの音が、共通のスピーカーで鳴っていたら止める</summary>
+    public static void StopGroup(SoundGroup g)
+    {
+        if (g == null || g.clips == null || instance == null) return;
+        foreach (AudioSource s in instance.voices)
+        {
+            if (s == null || !s.isPlaying || s.clip == null) continue;
+            if (System.Array.IndexOf(g.clips, s.clip) >= 0) s.Stop();
+        }
     }
 
     /// <summary>ループ用のAudioSourceを作る</summary>

@@ -13,6 +13,8 @@ public class GameOverSE : MonoBehaviour
     {
         if (BGMPlayer.Instance != null) BGMPlayer.Instance.FadeOutAll(0.8f);
         SEManager.SilenceWorld = true;
+        // モンスターの声(攻撃の声など)と足音を、すぐに止める
+        EnemySE.StopAll();
         StartCoroutine(PlayLater());
     }
 
