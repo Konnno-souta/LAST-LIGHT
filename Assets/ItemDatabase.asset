@@ -68,3 +68,21 @@ MonoBehaviour:
     healAmount: 0
     batteryRechargeCells: 1
     unlocksFlashlight: 0
+  - itemName: "\u30AA\u30EC\u30F3\u30B8\u306E\u30AB\u30FC\u30C9\u30AD\u30FC"
+    description: "\u30AA\u30EC\u30F3\u30B8\u306E\u30E9\u30A4\u30F3\u306E\u5165\u3063\u305F\u3001\u6574\u5099\u7528\u306E\u30AB\u30FC\u30C9\u30AD\u30FC\u3002\n\u30AA\u30EC\u30F3\u30B8\u306E\u67A0\u306E\u30AB\u30FC\u30C9\u30EA\u30FC\u30C0\u30FC\u306E\u6249\u3092\u958B\u3051\u3089\u308C\u308B\u3002\n\u6CB9\u306E\u306B\u304A\u3044\u304C\u3001\u307E\u3060\u6B8B\u3063\u3066\u3044\u308B\u3002"
+    icon: {fileID: 21300000, guid: 25d45d4165769d4438d801a277254ce9, type: 3}
+    displayPrefab: {fileID: 1979153400755366356, guid: dfa6d9cdf9640794ca9787d625026b4f, type: 3}
+    itemTag: OrangeCard
+    itemType: 1
+    healAmount: 0
+    batteryRechargeCells: 1
+    unlocksFlashlight: 0
+  - itemName: "\u7D2B\u306E\u30AB\u30FC\u30C9\u30AD\u30FC"
+    description: "\u7D2B\u306E\u30E9\u30A4\u30F3\u306E\u5165\u3063\u305F\u3001\u7814\u7A76\u4E3B\u4EFB\u7528\u306E\u30AB\u30FC\u30C9\u30AD\u30FC\u3002\n\u7D2B\u306E\u67A0\u306E\u30AB\u30FC\u30C9\u30EA\u30FC\u30C0\u30FC\u306E\u6249\u3092\u958B\u3051\u3089\u308C\u308B\u3002\n\u85AC\u54C1\u306E\u3057\u307F\u3067\u3001\u8868\u9762\u304C\u5C11\u3057\u6EB6\u3051\u3066\u3044\u308B\u3002"
+    icon: {fileID: 21300000, guid: 75182b383cd350045a86b4e21cc82f05, type: 3}
+    displayPrefab: {fileID: 1400530150153784851, guid: 2f8372d482b36124a8e326f7337de715, type: 3}
+    itemTag: PurpleCard
+    itemType: 1
+    healAmount: 0
+    batteryRechargeCells: 1
+    unlocksFlashlight: 0

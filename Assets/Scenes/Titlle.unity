@@ -1388,8 +1388,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: LAST LIGHT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c434fb24fa3b5e24cbea8c3fb3425a8a, type: 2}
-  m_sharedMaterial: {fileID: -4338052501371527247, guid: c434fb24fa3b5e24cbea8c3fb3425a8a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 1996f8ef58595bc479e931fd0b5c7796, type: 2}
+  m_sharedMaterial: {fileID: 4059747300103646784, guid: 1996f8ef58595bc479e931fd0b5c7796, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3040,7 +3040,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 84d7838df122e2a4cbad61024d59f830, type: 3}
+    m_Font: {fileID: 12800000, guid: 770aa388082b4314b9a2fc1fb779effd, type: 3}
     m_FontSize: 100
     m_FontStyle: 0
     m_BestFit: 0
@@ -3571,6 +3571,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bba0f2e63fcd354396cfce73198387f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonFade
+  minAlpha: 0.15
+  period: 2
+  hideBackground: 1
 --- !u!4 &1831850730 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7477967184759821569, guid: 74c0dfff25c1f104382fcabf0479898d, type: 3}

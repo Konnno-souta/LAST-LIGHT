@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3eb4bcaba80c76b448056e5d18989ba3, type: 3}
+  m_Name: PropLibrary
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::PropLibrary
+  worldScale: 1.5
+  amount: 1
+  seed: 2026
+  addColliders: 1
+  ignorePaths:
+  - Assets/Script
+  - Assets/Scenes
+  - Assets/Prefab/
+  - Assets/Settings
+  - Assets/TextMesh Pro
+  - Assets/TutorialInfo
+  - SciFi Warehouse Kit
+  - Shadowlop
+  - SpaceSkies
+  - Assets/Material
+  - Assets/Model/KeyCard
+  - Assets/Model/ExitKey
+  - /Demo
+  - /Scene
+  - Example
+  entries:
+  - category: Desk
+    prefabs:
+    - {fileID: 848855371842692032, guid: 16f915d1f07f10f4dad53e9e66e98afa, type: 3}
+    - {fileID: 3393340093131233433, guid: d9ed09438f7ef114dbd1922e839b6837, type: 3}
+    - {fileID: 6592226490766225843, guid: 10f9753d65559ea4cbd0c4930521130e, type: 3}
+    - {fileID: 2399410942034303951, guid: 9467da3bd6f41fb47a3ad39c38b9f752, type: 3}
+    - {fileID: 5700904902934687005, guid: 0926d2a463524f24bafe7ac832056cea, type: 3}
+    - {fileID: 2648530918936631390, guid: d50a3e9b50b5f0f4b9c69fe84036a6ed, type: 3}
+    - {fileID: 3857179497011914000, guid: 45276250b71dd9f4488e3be0523a1e35, type: 3}
+    - {fileID: 5417272378840401517, guid: 827062553953ace449df65073bc88caa, type: 3}
+    - {fileID: 3465074232591431479, guid: 0fc223096406f3d4d964af094cc016ab, type: 3}
+    - {fileID: 6135360755807179004, guid: e69eb1afde9550f4b83fa3d849eb2aa2, type: 3}
+  - category: Chair
+    prefabs:
+    - {fileID: 609111876570174516, guid: e302621f2616c4042b0c4be3f63ea422, type: 3}
+    - {fileID: 1248434477200255633, guid: dc35c61ecac9f3e4ea7e96c2ce7f1218, type: 3}
+    - {fileID: 7229012000543011825, guid: 30971ea7d19a057458bf89e85d9d1f6c, type: 3}
+  - category: Shelf
+    prefabs:
+    - {fileID: 1085851079529124, guid: eea23849d1b5af640a393d1f6eb5be41, type: 3}
+    - {fileID: 712043609319385231, guid: a07dffe36c92aec44a95c900438af993, type: 3}
+    - {fileID: 7851380827036028973, guid: c492efe3e037d4447923edc38633bd5b, type: 3}
+    - {fileID: 3315489266759930359, guid: f355da60777d10946920a8b633e6b316, type: 3}
+    - {fileID: 4113414644792422519, guid: 07ed13550a76cd2429958ba8f43d7c0e, type: 3}
+    - {fileID: 9112034284639769819, guid: ea0853a3b2545524481b0c984f27afd1, type: 3}
+  - category: Bed
+    prefabs:
+    - {fileID: 5288641984764200874, guid: 2ca85dfd1a5ba8d45b36c20053b13142, type: 3}
+    - {fileID: 1370536605321993867, guid: 73dd7a893b9f3b547a73fc800af96e4f, type: 3}
+  - category: Medical
+    prefabs:
+    - {fileID: 1043346862074072, guid: eeefdd9044a28504abd5e39c9e8fe5d0, type: 3}
+  - category: Crate
+    prefabs:
+    - {fileID: 1371137992905326, guid: 150a843925f3594408e88f5356e93525, type: 3}
+    - {fileID: 1100902888585880, guid: 2791da188b845cc409e8b00443c20d21, type: 3}
+    - {fileID: 1181796843363928, guid: 767a1075f1ec4394d88256559f7c8d1c, type: 3}
+    - {fileID: 1733028346558438, guid: 1243e0861322e4340b06b4b1b96cc269, type: 3}
+  - category: Barrel
+    prefabs: []
+  - category: Machine
+    prefabs:
+    - {fileID: 1927656604864258, guid: 41c92995c4a717d43b3f429a5f660c28, type: 3}
+    - {fileID: 1970201877126858, guid: 7b69e73fd1f7f0f4fb1099e1d69330ee, type: 3}
+  - category: Small
+    prefabs: []
+  - category: Clutter
+    prefabs: []

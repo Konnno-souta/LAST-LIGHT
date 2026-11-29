@@ -232,6 +232,9 @@ public class LoadingScreen : MonoBehaviour
     /// </summary>
     private static TMP_FontAsset FindJapaneseFont()
     {
+        // Resources/UIFontSettings で決めたフォント(インベントリと同じ)があれば、それを使う
+        if (UIFontSettings.Font != null) return UIFontSettings.Font;
+
         foreach (TMP_Text t in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (t.font != null && t.font != TMP_Settings.defaultFontAsset) return t.font;

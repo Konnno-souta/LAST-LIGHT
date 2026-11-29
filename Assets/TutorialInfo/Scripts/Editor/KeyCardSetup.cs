@@ -5,7 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// 鍵を、3色のカードキー(赤、青、黄)に変える道具。見た目と、役目(どの扉を開けるか)の両方を変える。
+/// 鍵を、5色のカードキー(赤、青、黄、オレンジ、紫)に変える道具。見た目と、役目(どの扉を開けるか)の両方を変える。
 ///
 /// メニュー:
 ///   Tools / Key / 1. カードキーを作る(3色)
@@ -55,7 +55,9 @@ public static class KeyCardSetup
     private static readonly CardColor Red = new CardColor("Red", "RedCard", "赤", new Color(1f, 0.12f, 0.1f));
     private static readonly CardColor Blue = new CardColor("Blue", "BlueCard", "青", new Color(0.15f, 0.4f, 1f));
     private static readonly CardColor Yellow = new CardColor("Yellow", "YellowCard", "黄", new Color(1f, 0.8f, 0.1f));
-    private static readonly CardColor[] All = { Red, Blue, Yellow };
+    private static readonly CardColor Orange = new CardColor("Orange", "OrangeCard", "オレンジ", new Color(1f, 0.45f, 0.05f));
+    private static readonly CardColor Purple = new CardColor("Purple", "PurpleCard", "紫", new Color(0.62f, 0.2f, 1f));
+    private static readonly CardColor[] All = { Red, Blue, Yellow, Orange, Purple };
 
     // カードがいらない扉(リーダーの枠は緑、ランプも緑)
     private static readonly CardColor Free = new CardColor("Free", "", "緑", new Color(0.15f, 0.9f, 0.3f));
@@ -73,15 +75,26 @@ public static class KeyCardSetup
     // 1. カードキーを作る
     // =====================================================================
 
-    [MenuItem("Tools/Key/1. カードキーを作る(3色)", false, 1)]
+    [MenuItem("Tools/Key/1. カードキーを作る(5色)", false, 1)]
     public static void CreateAllCards()
+    {
+        CreateCards(All);
+    }
+
+    [MenuItem("Tools/Key/1b. オレンジのカードキーだけ作る", false, 2)]
+    public static void CreateOrangeCard()
+    {
+        CreateCards(new[] { Orange });
+    }
+
+    private static void CreateCards(CardColor[] cards)
     {
         if (!NotPlaying()) return;
 
         List<string> report = new List<string>();
         List<string> problems = new List<string>();
 
-        foreach (CardColor card in All)
+        foreach (CardColor card in cards)
         {
             EnsureTag(card.Tag);
         }
@@ -92,7 +105,7 @@ public static class KeyCardSetup
             problems.Add("ItemDatabase が見つからないので、図鑑への登録は飛ばしました。");
         }
 
-        foreach (CardColor card in All)
+        foreach (CardColor card in cards)
         {
             GameObject model = FindModel(card);
             Texture2D texture = FindTexture(card);
@@ -450,6 +463,14 @@ public static class KeyCardSetup
         {
             return "青いラインの入った、管理区画のカードキー。\n青い枠のカードリーダーの扉を開けられる。\n裏に、誰かの名前が削られた跡がある。";
         }
+        if (card == Purple)
+        {
+            return "紫のラインの入った、研究主任用のカードキー。\n紫の枠のカードリーダーの扉を開けられる。\n薬品のしみで、表面が少し溶けている。";
+        }
+        if (card == Orange)
+        {
+            return "オレンジのラインの入った、整備用のカードキー。\nオレンジの枠のカードリーダーの扉を開けられる。\n油のにおいが、まだ残っている。";
+        }
         return "黄色いラインの入った、警備用のカードキー。\n黄色い枠のカードリーダーの扉を開けられる。\nひびが入っているが、まだ使えそうだ。";
     }
 
@@ -477,6 +498,12 @@ public static class KeyCardSetup
 
     [MenuItem("Tools/Key/2. 選んだ物をカードキーにする/黄", false, 22)]
     private static void PlaceYellow() { PlaceCards(Yellow); }
+
+    [MenuItem("Tools/Key/2. 選んだ物をカードキーにする/オレンジ", false, 23)]
+    private static void PlaceOrange() { PlaceCards(Orange); }
+
+    [MenuItem("Tools/Key/2. 選んだ物をカードキーにする/紫", false, 24)]
+    private static void PlacePurple() { PlaceCards(Purple); }
 
     private static void PlaceCards(CardColor card)
     {
@@ -628,6 +655,12 @@ public static class KeyCardSetup
     [MenuItem("Tools/Key/3. 選んだ扉をカードキーの扉にする/黄", false, 42)]
     private static void DoorYellow() { SetupDoors(Yellow, DoorMode.NeedCard); }
 
+    [MenuItem("Tools/Key/3. 選んだ扉をカードキーの扉にする/オレンジ", false, 43)]
+    private static void DoorOrange() { SetupDoors(Orange, DoorMode.NeedCard); }
+
+    [MenuItem("Tools/Key/3. 選んだ扉をカードキーの扉にする/紫", false, 44)]
+    private static void DoorPurple() { SetupDoors(Purple, DoorMode.NeedCard); }
+
     [MenuItem("Tools/Key/3. 選んだ扉をカードキーの扉にする/カードで開けたあと自動ドア/赤", false, 50)]
     private static void DoorRedAuto() { SetupDoors(Red, DoorMode.NeedCardAuto); }
 
@@ -636,6 +669,12 @@ public static class KeyCardSetup
 
     [MenuItem("Tools/Key/3. 選んだ扉をカードキーの扉にする/カードで開けたあと自動ドア/黄", false, 52)]
     private static void DoorYellowAuto() { SetupDoors(Yellow, DoorMode.NeedCardAuto); }
+
+    [MenuItem("Tools/Key/3. 選んだ扉をカードキーの扉にする/カードで開けたあと自動ドア/オレンジ", false, 53)]
+    private static void DoorOrangeAuto() { SetupDoors(Orange, DoorMode.NeedCardAuto); }
+
+    [MenuItem("Tools/Key/3. 選んだ扉をカードキーの扉にする/カードで開けたあと自動ドア/紫", false, 54)]
+    private static void DoorPurpleAuto() { SetupDoors(Purple, DoorMode.NeedCardAuto); }
 
     [MenuItem("Tools/Key/3. 選んだ扉をカードキーの扉にする/自動ドア(緑のランプ。近づくと開く)", false, 59)]
     private static void DoorAutoUnlocked() { SetupDoors(Free, DoorMode.AutoUnlocked); }
