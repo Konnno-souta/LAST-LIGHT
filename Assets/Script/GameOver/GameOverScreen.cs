@@ -63,6 +63,12 @@ public class GameOverScreen : MonoBehaviour
 
     void OnEnable()
     {
+        // ゲームの状態をゲームオーバーにする(捕獲演出から来た時。電池切れの時は、すでにゲームオーバー)
+        GameFlow.TryChange(GamePhase.GameOver);
+
+        // 後ろの世界(モンスター・プレイヤー・電池)を止める。この画面は unscaled time で動くので、0 でよい
+        Time.timeScale = 0f;
+
         // 他のUIを隠す
         if (hideWhileGameOver != null)
         {
